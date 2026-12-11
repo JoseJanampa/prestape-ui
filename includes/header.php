@@ -36,9 +36,9 @@ function claseActiva($archivo, $actual) {
 
             <div class="flex items-center gap-2.5">
                 <?php if (isset($_SESSION['usuario'])): ?>
-                    <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold bg-[#D1FAE5] text-[#0F3D5E] px-3 py-1.5 rounded-full">
-                        ● <?= htmlspecialchars($_SESSION['usuario']['nombre']) ?>
-                    </span>
+                    <a href="mis-alquileres.php" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold bg-[#D1FAE5] text-[#0F3D5E] px-3 py-1.5 rounded-full hover:bg-emerald-200 transition">
+                        ● <?= htmlspecialchars($_SESSION['usuario']['nombre']) ?> (Panel)
+                    </a>
                     <a href="index.php?logout=1" class="text-xs font-medium text-slate-500 hover:text-red-600 px-2 py-1.5">
                         Salir
                     </a>
@@ -64,7 +64,11 @@ function claseActiva($archivo, $actual) {
             <a href="index.php" class="block py-2 font-medium text-slate-700">Inicio</a>
             <a href="explorar.php" class="block py-2 font-medium text-slate-700">Explorar Kits</a>
             <a href="publicar.php" class="block py-2 font-medium text-slate-700">Publicar Kit</a>
-            <a href="login.php" class="block py-2 font-semibold text-[#0F3D5E]">Acceso Institucional (@unmsm.edu.pe)</a>
+            <?php if (isset($_SESSION['usuario'])): ?>
+                <a href="mis-alquileres.php" class="block py-2 font-semibold text-[#10B981]">Mi Panel (Alquileres)</a>
+            <?php else: ?>
+                <a href="login.php" class="block py-2 font-semibold text-[#0F3D5E]">Acceso Institucional (@unmsm.edu.pe)</a>
+            <?php endif; ?>
         </div>
     </header>
 
