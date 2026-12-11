@@ -1,6 +1,9 @@
 <?php
 require_once 'includes/datos.php';
 $error = '';
+if (isset($_GET['aviso']) && $_GET['aviso'] === 'publicar') {
+    $error = 'Debes iniciar sesión con tu correo @unmsm.edu.pe para publicar un kit.';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $correo = trim($_POST['correo'] ?? '');
