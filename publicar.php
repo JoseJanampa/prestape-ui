@@ -64,8 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errores[] = "Agrega al menos un componente para el kit (uno por línea).";
     }
 
-    if ($form["imagen"] !== '' && !filter_var($form["imagen"], FILTER_VALIDATE_URL)) {
-        $errores[] = "La URL de la imagen no es válida.";
+    if ($form["imagen"] !== '' && !str_starts_with($form["imagen"], 'data:image/') && !filter_var($form["imagen"], FILTER_VALIDATE_URL)) {
+        $errores[] = "La imagen seleccionada no es válida.";
     }
 
     if (empty($errores)) {
@@ -243,18 +243,65 @@ include 'includes/header.php';
         </div>
 
         <div>
-            <label for="imagen" class="block text-sm font-semibold text-[#0F3D5E] mb-1">
-                URL de imagen (opcional)
+            <label for="foto_archivo" class="block text-sm font-semibold text-[#0F3D5E] mb-1">
+                Foto del kit (opcional)
             </label>
-            <input
-                type="url"
-                id="imagen"
-                name="imagen"
-                value="<?= htmlspecialchars($form['imagen']) ?>"
-                placeholder="Si lo dejas vacío, se asignará una imagen según la categoría"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0F3D5E]"
-            >
+            <input type="hidden" id="imagen" name="imagen" value="<?= htmlspecialchars($form['imagen']) ?>">
+            
+            <label for="foto_archivo" class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-[#0F3D5E] hover:bg-slate-50 transition">
+                <span class="text-sm font-semibold text-[#0F3D5E]">📷 Seleccionar foto desde tu dispositivo</span>
+                <span class="text-xs text-slate-500 mt-1">Si no subes una, se asignará una imagen según la categoría</span>
+                <input type="file" id="foto_archivo" accept="image/*" class="hidden">
+            </label>
+
+            <div id="preview_box" class="<?= $form['imagen'] !== '' ? '' : 'hidden' ?> mt-3 flex items-center gap-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                <img id="preview_img" src="<?= htmlspecialchars($form['imagen']) ?>" alt="Vista previa" class="w-16 h-16 object-cover rounded-lg border border-slate-300">
+                <div class="flex-1 text-xs text-slate-600">
+                    <p class="font-semibold text-[#0F3D5E]">Imagen lista para publicar</p>
+                    <button type="button" id="quitar_foto" class="text-red-600 font-semibold hover:underline mt-0.5 cursor-pointer">Quitar foto</button>
+                </div>
+            </div>
         </div>
+
+        <script>
+        const inputArchivo = document.getElementById('foto_archivo');
+        const inputImagen = document.getElementById('imagen');
+        const previewBox = document.getElementById('preview_box');
+        const previewImg = document.getElementById('preview_img');
+        const btnQuitar = document.getElementById('quitar_foto');
+
+        inputArchivo.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 700;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    inputImagen.value = dataUrl;
+                    previewImg.src = dataUrl;
+                    previewBox.classList.remove('hidden');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        btnQuitar.addEventListener('click', function () {
+            inputArchivo.value = '';
+            inputImagen.value = '';
+            previewImg.src = '';
+            previewBox.classList.add('hidden');
+        });
+        </script>
 
         <div class="pt-2 flex justify-end">
             <button
