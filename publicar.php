@@ -1,20 +1,19 @@
 <?php
 require_once 'includes/datos.php';
 
-// Si no está logueado, redirigir al login institucional
 if (!isset($_SESSION['usuario'])) {
     header("Location: login.php?aviso=publicar");
     exit;
 }
 
-$tituloPagina = "Publicar Kit | PrestaPe UNMSM";
+$tituloPagina = "Publicar Kit | PrestaPe";
 
 $errores = [];
 $kitPublicado = null;
 
-// Valores por defecto para repoblar el formulario si hay error
 $form = [
     "titulo" => "",
+    "telefono" => $_SESSION['usuario']['telefono'] ?? "",
     "categoria" => "Electrónica",
     "precio_semanal" => "",
     "precio_nuevo" => "",
@@ -32,6 +31,7 @@ $categoriasValidas = ["Electrónica", "Ciencias", "Mecánica/Otros"];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form["titulo"] = trim($_POST['titulo'] ?? '');
+    $form["telefono"] = preg_replace('/\D/', '', $_POST['telefono'] ?? '');
     $form["categoria"] = trim($_POST['categoria'] ?? 'Electrónica');
     $form["precio_semanal"] = trim($_POST['precio_semanal'] ?? '');
     $form["precio_nuevo"] = trim($_POST['precio_nuevo'] ?? '');
@@ -40,6 +40,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($form["titulo"] === '') {
         $errores[] = "El nombre o título del kit es obligatorio.";
+    }
+
+    if (strlen($form["telefono"]) !== 9) {
+        $errores[] = "Ingresa un número de WhatsApp válido de 9 dígitos (ej. 987654321).";
     }
 
     if (!in_array($form["categoria"], $categoriasValidas, true)) {
@@ -54,7 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errores[] = "Ingresa un precio referencial nuevo válido mayor a 0.";
     }
 
-    // Separar componentes por salto de línea y limpiar vacíos
     $lineasComponentes = preg_split('/\r\n|\r|\n/', $form["componentes_texto"]);
     $componentes = array_values(array_filter(array_map('trim', $lineasComponentes), function ($item) {
         return $item !== '';
@@ -84,6 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? $form["imagen"]
             : ($imagenesPorCategoria[$form["categoria"]] ?? $imagenesPorCategoria["Electrónica"]);
 
+        $_SESSION['usuario']['telefono'] = $form["telefono"];
+
         $nuevoKit = [
             "id" => $maxId + 1,
             "titulo" => $form["titulo"],
@@ -91,8 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "precio_semanal" => (float)$form["precio_semanal"],
             "precio_nuevo" => (float)$form["precio_nuevo"],
             "estado" => "Disponible",
-            "propietario" => $_SESSION['usuario']['nombre'] ?? 'Estudiante UNMSM',
-            "facultad" => $_SESSION['usuario']['facultad'] ?? 'UNMSM',
+            "propietario" => $_SESSION['usuario']['nombre'] ?? 'Estudiante Verificado',
+            "telefono" => $form["telefono"],
+            "facultad" => $_SESSION['usuario']['facultad'] ?? 'Comunidad .edu.pe',
             "imagen" => $imagenFinal,
             "componentes" => $componentes
         ];
@@ -100,9 +106,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['kits'][] = $nuevoKit;
         $kitPublicado = $nuevoKit;
 
-        // Limpiar formulario tras registrar con éxito
         $form = [
             "titulo" => "",
+            "telefono" => $form["telefono"],
             "categoria" => "Electrónica",
             "precio_semanal" => "",
             "precio_nuevo" => "",
@@ -118,7 +124,7 @@ include 'includes/header.php';
 <section class="max-w-2xl mx-auto px-4 sm:px-6 py-12">
     <div class="mb-6">
         <span class="inline-block bg-[#D1FAE5] text-[#0F3D5E] text-xs font-bold px-3 py-1 rounded-full mb-2">
-            Comunidad Verificada • <?= htmlspecialchars($_SESSION['usuario']['facultad'] ?? 'UNMSM') ?>
+            Comunidad Verificada • <?= htmlspecialchars($_SESSION['usuario']['facultad'] ?? 'Red Universitaria') ?>
         </span>
         <h1 class="text-3xl font-extrabold text-[#0F3D5E]">Publica tu kit académico</h1>
         <p class="text-slate-600 mt-1">
@@ -130,7 +136,7 @@ include 'includes/header.php';
         <div class="mb-6 p-5 bg-[#D1FAE5] border border-emerald-300 text-[#0F3D5E] rounded-2xl">
             <p class="font-bold text-base">¡Kit publicado con éxito!</p>
             <p class="text-sm mt-1">
-                Se registró <strong><?= htmlspecialchars($kitPublicado['titulo']) ?></strong> (<?= htmlspecialchars($kitPublicado['categoria']) ?>) en la sesión actual con <?= count($kitPublicado['componentes']) ?> componente(s).
+                Se registró <strong><?= htmlspecialchars($kitPublicado['titulo']) ?></strong> (<?= htmlspecialchars($kitPublicado['categoria']) ?>) con WhatsApp <strong>+51 <?= htmlspecialchars($kitPublicado['telefono']) ?></strong> y <?= count($kitPublicado['componentes']) ?> componente(s).
             </p>
             <ul class="list-disc list-inside text-sm mt-2 space-y-0.5">
                 <?php foreach ($kitPublicado['componentes'] as $comp): ?>
@@ -173,6 +179,28 @@ include 'includes/header.php';
                 placeholder="Ej. Kit ESP32 + Protoboard + Cables"
                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0F3D5E]"
             >
+        </div>
+
+        <div>
+            <label for="telefono" class="block text-sm font-semibold text-[#0F3D5E] mb-1">
+                WhatsApp de contacto (9 dígitos) *
+            </label>
+            <div class="flex">
+                <span class="inline-flex items-center px-3.5 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-600 text-sm font-semibold">
+                    +51
+                </span>
+                <input
+                    type="tel"
+                    id="telefono"
+                    name="telefono"
+                    maxlength="9"
+                    required
+                    value="<?= htmlspecialchars($form['telefono']) ?>"
+                    placeholder="987654321"
+                    class="w-full px-4 py-2.5 rounded-r-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0F3D5E]"
+                >
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Solo se mostrará al estudiante que confirme la reserva de tu kit.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

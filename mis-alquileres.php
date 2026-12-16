@@ -13,24 +13,26 @@ if (!isset($_SESSION['alquileres'])) {
         [
             "id_reserva" => "RES-101",
             "kit_id" => 3,
-            "titulo" => "Set de Dibujo Técnico y Escalímetro",
+            "titulo" => "Set de Dibujo Técnico, Escalímetro y Tablero",
             "categoria" => "Mecánica/Otros",
             "propietario" => "Diego Huamán",
-            "facultad" => "Facultad de Ing. Industrial",
+            "telefono" => "987654321",
+            "facultad" => "UNI • Ing. Industrial",
             "precio_semanal" => 15,
             "fecha_inicio" => "10/12/2026",
             "fecha_fin" => "17/12/2026",
-            "punto_entrega" => "Puerta 3 - Ciudad Universitaria",
+            "punto_entrega" => "Campus UNI - Puerta 3",
             "estado_alquiler" => "En uso",
             "imagen" => $_SESSION['kits'][2]['imagen'] ?? ''
         ],
         [
             "id_reserva" => "RES-098",
             "kit_id" => 1,
-            "titulo" => "Kit Completo Arduino Uno R3 + Sensores",
+            "titulo" => "Kit Completo Arduino Uno R3 + 22 Sensores",
             "categoria" => "Electrónica",
             "propietario" => "Carlos Mendoza",
-            "facultad" => "FISI • Ing. de Sistemas",
+            "telefono" => "987654321",
+            "facultad" => "UNMSM • FISI",
             "precio_semanal" => 25,
             "fecha_inicio" => "01/12/2026",
             "fecha_fin" => "08/12/2026",
@@ -88,7 +90,7 @@ if (empty($misPublicados) && !empty($_SESSION['kits'])) {
 }
 
 $tabActiva = $_GET['tab'] ?? 'alquilados';
-$tituloPagina = "Mis Alquileres | PrestaPe UNMSM";
+$tituloPagina = "Mis Alquileres | PrestaPe";
 include 'includes/header.php';
 ?>
 <section class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
@@ -130,7 +132,7 @@ include 'includes/header.php';
             <p class="text-2xl font-extrabold text-[#10B981] mt-1"><?= count($misPublicados) ?></p>
         </div>
         <div class="col-span-2 sm:col-span-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-medium">Reputación Sanmarquina</p>
+            <p class="text-xs text-slate-500 font-medium">Reputación Universitaria</p>
             <p class="text-2xl font-extrabold text-amber-500 mt-1">4.9 / 5 <span class="text-xs font-normal text-slate-400">(12 entregas)</span></p>
         </div>
     </div>
@@ -149,7 +151,6 @@ include 'includes/header.php';
     <div id="panel-alquilados" class="mt-6 space-y-4 <?= $tabActiva === 'alquilados' ? '' : 'hidden' ?>">
         <?php foreach ($_SESSION['alquileres'] as $idx => $alq): ?>
             <?php
-                // Compatibilidad entre reservas nuevas de detalle.php y registros base
                 $kitInfo = null;
                 foreach ($_SESSION['kits'] as $k) {
                     if ((int)$k['id'] === (int)($alq['kit_id'] ?? 0)) {
@@ -163,16 +164,21 @@ include 'includes/header.php';
                 }
                 $idReserva    = $alq['id_reserva'] ?? ('RES-' . (102 + $idx));
                 $fotoKit      = !empty($alq['imagen']) ? $alq['imagen'] : ($kitInfo['imagen'] ?? '');
-                $facultad     = $alq['facultad'] ?? ($kitInfo['facultad'] ?? 'UNMSM');
+                $facultad     = $alq['facultad'] ?? ($kitInfo['facultad'] ?? 'Comunidad .edu.pe');
                 $fechaInicio  = $alq['fecha_inicio'] ?? ($alq['fecha'] ?? date('d/m/Y'));
                 $fechaFin     = $alq['fecha_fin'] ?? date('d/m/Y', strtotime('+7 days'));
-                $puntoEntrega = $alq['punto_entrega'] ?? 'Ciudad Universitaria - UNMSM';
+                $puntoEntrega = $alq['punto_entrega'] ?? 'Campus Universitario (Punto acordado)';
+                $propietario  = $alq['propietario'] ?? 'Estudiante Verificado';
+                $tituloKit    = $alq['titulo'] ?? 'Kit';
+                $telWhatsapp  = preg_replace('/\D/', '', $alq['telefono'] ?? ($kitInfo['telefono'] ?? '987654321'));
 
                 $badgeColor = $estado === 'En uso'
                     ? 'bg-blue-100 text-blue-800 border-blue-200'
                     : ($estado === 'Devuelto'
                         ? 'bg-slate-100 text-slate-600 border-slate-200'
                         : 'bg-amber-100 text-amber-800 border-amber-200');
+
+                $textoWa = urlencode("Hola " . $propietario . ", reservé tu kit \"" . $tituloKit . "\" en PrestaPe (" . $idReserva . "). ¿Coordinamos la entrega en " . $puntoEntrega . "?");
             ?>
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
                 <div class="flex flex-col sm:flex-row gap-4 sm:items-center">
@@ -184,9 +190,9 @@ include 'includes/header.php';
                             </span>
                             <span class="text-xs text-slate-400 font-mono"><?= htmlspecialchars($idReserva) ?></span>
                         </div>
-                        <h3 class="text-base sm:text-lg font-bold text-[#0F3D5E] mt-1"><?= htmlspecialchars($alq['titulo'] ?? 'Kit') ?></h3>
+                        <h3 class="text-base sm:text-lg font-bold text-[#0F3D5E] mt-1"><?= htmlspecialchars($tituloKit) ?></h3>
                         <p class="text-xs text-slate-600 mt-0.5">
-                            Propietario: <strong><?= htmlspecialchars($alq['propietario'] ?? 'Estudiante UNMSM') ?></strong> (<?= htmlspecialchars($facultad) ?>)
+                            Propietario: <strong><?= htmlspecialchars($propietario) ?></strong> (<?= htmlspecialchars($facultad) ?>)
                         </p>
                         <div class="flex flex-wrap gap-3 text-xs text-slate-500 mt-2">
                             <span>Del <?= htmlspecialchars($fechaInicio) ?> al <?= htmlspecialchars($fechaFin) ?></span>
@@ -196,9 +202,9 @@ include 'includes/header.php';
                     </div>
                 </div>
 
-                <div class="flex sm:flex-col gap-2 justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+                <div class="flex flex-wrap sm:flex-col gap-2 justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 sm:min-w-[165px]">
                     <?php if ($estado === 'Pendiente entrega'): ?>
-                        <form method="POST">
+                        <form method="POST" class="w-full">
                             <input type="hidden" name="index_alquiler" value="<?= $idx ?>">
                             <input type="hidden" name="accion_alquiler" value="confirmar_recepcion">
                             <button type="submit" class="w-full bg-[#10B981] text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-emerald-600 transition">
@@ -206,7 +212,7 @@ include 'includes/header.php';
                             </button>
                         </form>
                     <?php elseif ($estado === 'En uso'): ?>
-                        <form method="POST">
+                        <form method="POST" class="w-full">
                             <input type="hidden" name="index_alquiler" value="<?= $idx ?>">
                             <input type="hidden" name="accion_alquiler" value="devolver_kit">
                             <button type="submit" class="w-full bg-[#0F3D5E] text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-[#1E3A5F] transition">
@@ -214,9 +220,22 @@ include 'includes/header.php';
                             </button>
                         </form>
                     <?php else: ?>
-                        <a href="detalle.php?id=<?= (int)($alq['kit_id'] ?? 1) ?>" class="text-center border border-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-slate-50 transition">
+                        <a href="detalle.php?id=<?= (int)($alq['kit_id'] ?? 1) ?>" class="w-full text-center border border-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-xl hover:bg-slate-50 transition">
                             Volver a alquilar
                         </a>
+                    <?php endif; ?>
+
+                    <?php if ($estado !== 'Devuelto'): ?>
+                        <div class="flex gap-1.5 w-full">
+                            <button type="button" onclick="abrirChat('<?= htmlspecialchars($propietario, ENT_QUOTES) ?>', '<?= htmlspecialchars($tituloKit, ENT_QUOTES) ?>', '<?= htmlspecialchars($puntoEntrega, ENT_QUOTES) ?>')"
+                                class="flex-1 border border-slate-300 text-[#0F3D5E] text-xs font-bold px-3 py-2 rounded-xl hover:bg-slate-50 transition">
+                                Chat
+                            </button>
+                            <a href="https://wa.me/51<?= htmlspecialchars($telWhatsapp) ?>?text=<?= $textoWa ?>" target="_blank" rel="noopener"
+                               class="flex-1 text-center bg-[#25D366] text-white text-xs font-bold px-3 py-2 rounded-xl hover:opacity-90 transition">
+                                WhatsApp
+                            </a>
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -270,6 +289,33 @@ include 'includes/header.php';
     </div>
 </section>
 
+<div id="modal-chat" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+        <div class="bg-[#0F3D5E] text-white px-5 py-4 flex items-center justify-between">
+            <div>
+                <p id="chat-nombre" class="font-bold text-sm">Estudiante</p>
+                <p id="chat-sub" class="text-[11px] text-emerald-300">Comunidad .edu.pe verificada</p>
+            </div>
+            <button type="button" onclick="document.getElementById('modal-chat').classList.add('hidden')" class="text-white/80 hover:text-white text-2xl leading-none font-bold">&times;</button>
+        </div>
+
+        <div id="chat-mensajes" class="p-4 h-64 overflow-y-auto space-y-2.5 bg-slate-50 text-xs">
+            <div class="bg-white border border-slate-200 p-3 rounded-xl max-w-[85%]">
+                <p class="font-bold text-[#0F3D5E] mb-0.5">Sistema PrestaPe</p>
+                <p id="chat-info-reserva" class="text-slate-600">Punto acordado: Campus Universitario</p>
+            </div>
+        </div>
+
+        <form id="form-chat" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+            <input type="text" id="chat-input" required placeholder="Ej. Estoy en la puerta 3 a las 2:00 pm..."
+                   class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#0F3D5E]">
+            <button type="submit" class="bg-[#10B981] text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-emerald-600 transition">
+                Enviar
+            </button>
+        </form>
+    </div>
+</div>
+
 <script>
 function cambiarTab(tab) {
     const panelAlq = document.getElementById('panel-alquilados');
@@ -293,6 +339,29 @@ function cambiarTab(tab) {
         btnAlq.classList.add('border-transparent', 'text-slate-500');
     }
 }
+
+function abrirChat(propietario, kit, punto) {
+    document.getElementById('chat-nombre').textContent = propietario;
+    document.getElementById('chat-sub').textContent = kit;
+    document.getElementById('chat-info-reserva').textContent = 'Reserva activa • Punto de entrega: ' + punto;
+    document.getElementById('modal-chat').classList.remove('hidden');
+    document.getElementById('chat-input').focus();
+}
+
+document.getElementById('form-chat')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const input = document.getElementById('chat-input');
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    const box = document.getElementById('chat-mensajes');
+    const burbuja = document.createElement('div');
+    burbuja.className = 'bg-[#0F3D5E] text-white p-3 rounded-xl max-w-[85%] ml-auto';
+    burbuja.textContent = texto;
+    box.appendChild(burbuja);
+    box.scrollTop = box.scrollHeight;
+    input.value = '';
+});
 </script>
 
 <?php include 'includes/footer.php'; ?>
