@@ -19,9 +19,11 @@ include 'includes/header.php';
                 <a href="explorar.php" class="bg-[#0F3D5E] text-white text-center font-semibold px-6 py-3.5 rounded-xl hover:bg-[#1E3A5F] transition shadow-sm">
                     Explorar kits disponibles
                 </a>
-                <a href="login.php" class="bg-white text-[#0F3D5E] text-center font-semibold px-6 py-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 transition">
-                    Ingresar con correo institucional (.edu.pe)
-                </a>
+                <?php if (!isset($_SESSION['usuario'])): ?>
+                    <a href="login.php" class="bg-white text-[#0F3D5E] text-center font-semibold px-6 py-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 transition">
+                        Ingresar con correo institucional (.edu.pe)
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
 
